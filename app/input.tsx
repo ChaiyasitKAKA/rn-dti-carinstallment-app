@@ -1,200 +1,244 @@
-import React, { useState } from 'react'
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-// Note: ScrollView/TextInput can be imported from 'react-native' directly or 'react-native-gesture-handler' depending on your setup. 
-// Standard React Native is usually safer for basic inputs.
-const car = require("@/assets/images/car.png")
-const DOWN_PAYMENT = [5, 10, 15, 20, 25, 30, 35]
-const MONTH_SELECT = [24, 36, 48, 60, 72]
-export default function Input() {
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
+const car = require("@/assets/images/car.png");
+
+const DOWN_PAYMENT = [5, 10, 15, 20, 25, 30, 35];
+const MONTH_OPTION = [24, 36, 48, 60, 72, 84];
+
+export default function Input() {
+  //สร้าง State เพื่อทำงานกับค่าข้อมูล
   const [carPrice, setCarPrice] = useState("");
-  const [carDownpayment, setCarDownpayment] = useState("");
+  const [carDownPayment, setCarDownPayment] = useState("");
   const [carMonth, setCarMonth] = useState("");
   const [carInterest, setCarInterest] = useState("");
   const [carInstallment, setCarInstallment] = useState("");
 
+  //คำนวณค่างวดรถ และส่งไปแสดงผลที่ /result
+  const handleCalClick = () => {
+    // Validate
+    if (
+      carPrice === "" ||
+      carDownPayment === "" ||
+      carMonth === "" ||
+      carInterest === ""
+    ) {
+      Alert.alert("คำเตือน", "กรุณากรอกข้อมูลให้ครบ");
+      return;
+    }
+
+    //คำนวณ
+    //เงินดาวน์
+    let downPayment = (Number(carPrice) * Number(carDownPayment)) / 100;
+    //ยอดจัด
+    let carPayment = Number(carPrice) - downPayment;
+    //คำนวณดอกเบี้ยทั้งหมด
+    let totalInterest =
+      ((carPayment * Number(carInterest)) / 100) * (Number(carMonth) / 12);
+    //คำนวณยอดผ่อนต่อเดือน
+    let installmentPay = (carPayment + totalInterest) / Number(carMonth);
+
+    //ส่งผลไปแสดงที่ /result
+    router.push({
+      pathname: "/result",
+      params: {
+        downPayment: downPayment.toFixed(2),
+        carPayment: carPayment.toFixed(2),
+        carPrice: Number(carPrice).toFixed(2),
+        installmentPay: installmentPay.toFixed(2),
+      },
+    });
+  };
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={{ flex: 1 }}>
-
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* SHOW IMAGE */}
+      style={{ flex: 1 }}
+    >
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+        {/* ส่วนของการแสดงรูป */}
         <Image source={car} style={styles.car} />
 
-        {/* INPUT FORM */}
+        {/* ส่วนของการป้อนข้อมูล */}
         <View style={styles.inputContainer}>
-          <Text style={styles.headerTitle}>คำนวณค่างวดรถ</Text>
+          <Text
+            style={{
+              fontFamily: "Kanit_700Bold",
+              fontSize: 26,
+            }}
+          >
+            คำนวณค่างวดรถ
+          </Text>
 
-          {/* Car Price */}
+          {/* ป้อนราคารถ */}
           <Text style={styles.inputTitle}>ราคารถ (บาท)</Text>
           <TextInput
-            placeholder='เช่น 850000'
-            keyboardType='numeric'
+            placeholder="เช่น 850000"
+            keyboardType="numeric"
             style={styles.inputValue}
             value={carPrice}
             onChangeText={setCarPrice}
           />
 
-          {/* Down Payment Selection */}
+          {/* เลือกเงินดาวน์ */}
           <Text style={styles.inputTitle}>เลือกเงินดาวน์ (%)</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} >
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {DOWN_PAYMENT.map((item) => (
               <TouchableOpacity
                 key={item}
-                style={[styles.downpayment,
-                carDownpayment === item.toString() && styles.downpaymetselect
+                style={[
+                  styles.downPayment,
+                  carDownPayment === item.toString() &&
+                  styles.downPaymentSelect,
                 ]}
-                onPress={() => setCarDownpayment(item.toString())}>
-                <Text style={[styles.downlabel,
-                carDownpayment === item.toString() && styles.downlabelselect
-                ]}>{item}%</Text>
-
+                onPress={() => setCarDownPayment(item.toString())}
+              >
+                <Text
+                  style={[
+                    styles.downLabel,
+                    carDownPayment === item.toString() &&
+                    styles.downLabelSelect,
+                  ]}
+                >
+                  {item}%
+                </Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
 
+          {/* เลือกระยะเวลาผ่อน */}
           <Text style={styles.inputTitle}>ระยะเวลาผ่อน (งวด)</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-            {MONTH_SELECT.map((item) => (
+            {MONTH_OPTION.map((item) => (
               <TouchableOpacity
                 key={item}
-                style={[styles.monthoption,
-                carMonth === item.toString() && styles.downpaymetselect
+                style={[
+                  styles.monthOption,
+                  carMonth === item.toString() && styles.monthOptionSelect,
                 ]}
-                onPress={() => setCarMonth(item.toString())}>
-                <Text style={[styles.monthlabel,
-                carMonth === item.toString() && styles.downlabelselect
-                ]}>{item}</Text>
-
+                onPress={() => setCarMonth(item.toString())}
+              >
+                <Text
+                  style={[
+                    styles.monthLabel,
+                    carMonth === item.toString() && styles.monthLabelSelect,
+                  ]}
+                >
+                  {item}
+                </Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          {/* Interest Rate */}
+          {/* ป้อนดอกเบี้ย */}
           <Text style={styles.inputTitle}>ดอกเบี้ย (% ต่อปี)</Text>
           <TextInput
-            placeholder='เช่น 2.59'
-            keyboardType='numeric'
+            placeholder="เช่น 2.59"
+            keyboardType="numeric"
             style={styles.inputValue}
             value={carInterest}
             onChangeText={setCarInterest}
           />
 
-          <TouchableOpacity style={styles.btncal}>
-            <Text style={styles.labelcal}>
-              คำนวณค่างวดรถ
-            </Text>
+          {/* ปุ่มคำนวณค่างวด */}
+          <TouchableOpacity onPress={handleCalClick} style={styles.btnCal}>
+            <Text style={styles.labelCal}>คํานวณค่างวด</Text>
           </TouchableOpacity>
-          {/* Spacer for bottom scrolling */}
-          <View style={{ height: 50 }} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  headerTitle: {
-    fontFamily: "kanit_700Bold",
-    fontSize: 26,
-    marginBottom: 10,
-  },
-  inputValue: {
-    padding: 15,
-    borderWidth: 1,
-    borderRadius: 8,
-    borderColor: "#cbd5e1",
-    backgroundColor: "#f8fafc",
-    fontFamily: "kanit_400Regular",
-  },
-  inputTitle: {
-    fontFamily: "kanit_600SemiBold",
-    fontSize: 18,
-    color: "#474646",
-    marginTop: 18,
-    marginBottom: 8,
-  },
-  car: {
-    width: "100%",
-    height: 266,
-    resizeMode: "cover"
-  },
-  inputContainer: {
-    backgroundColor: "#e9e9e7",
-    //minHeight: "100%",
-    marginTop: -40,
-    borderTopLeftRadius: 25,
-    borderTopRightRadius: 25,
-    padding: 25,
-  },
-  downpayment: {
-    backgroundColor: "#f1f5f9",
+  btnCal: {
+    backgroundColor: "#064dc0",
     padding: 20,
-    margin: 5,
-    paddingVertical: 20,
-    paddingHorizontal: 20,
-    //width: 100,
-    // height: 50,
-    // alignItems: "center",
-    // justifyContent: "center",
-    borderRadius: 20,
-
-  },
-
-  downlabel: {
-    fontFamily: "kanit_600SemiBold",
-    fontSize: 16,
-    color: "#777777"
-
-  },
-
-  btncal: {
-    backgroundColor: "rgba(28, 42, 236, 0.93)",
-    padding: 25,
     marginTop: 25,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
   },
-
-  labelcal: {
-    fontFamily: "kanit_600SemiBold",
+  labelCal: {
+    fontFamily: "Kanit_600SemiBold",
     fontSize: 20,
-    color: "#ffffff"
+    color: "#ffffff",
   },
-
-  monthoption: {
+  downPayment: {
     backgroundColor: "#f1f5f9",
     padding: 20,
     margin: 5,
     paddingVertical: 20,
-    paddingHorizontal: 20,
-    //width: 100,
-    // height: 50,
-    // alignItems: "center",
-    // justifyContent: "center",
-    borderRadius: 20,
-
+    paddingHorizontal: 30,
+    borderRadius: 8,
   },
-
-  monthlabel: {
-    fontFamily: "kanit_600SemiBold",
+  downPaymentSelect: {
+    backgroundColor: "#23292e",
+  },
+  downLabel: {
+    fontFamily: "Kanit_600SemiBold",
     fontSize: 16,
-    color: "#777777"
-
+    color: "#474646",
   },
-
-  downpaymetselect: {
-    backgroundColor: "#000000",
+  downLabelSelect: {
+    color: "#ffffff",
   },
-
-  downlabelselect: {
+  monthOption: {
     backgroundColor: "#f1f5f9",
+    padding: 20,
+    margin: 5,
+    paddingVertical: 20,
+    paddingHorizontal: 30,
+    borderRadius: 8,
   },
-})
+  monthOptionSelect: {
+    backgroundColor: "#23292e",
+  },
+  monthLabel: {
+    fontFamily: "Kanit_600SemiBold",
+    fontSize: 16,
+    color: "#474646",
+  },
+  monthLabelSelect: {
+    color: "#ffffff",
+  },
+  inputValue: {
+    fontFamily: "Kanit_400Regular",
+    padding: 15,
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: "#cbd5e1",
+    backgroundColor: "#f8fafc",
+  },
+  inputTitle: {
+    fontFamily: "Kanit_600SemiBold",
+    fontSize: 18,
+    color: "#474646",
+    marginTop: 18,
+  },
+  inputContainer: {
+    backgroundColor: "#ffffff",
+    // height: "100%",
+    marginTop: -30,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    padding: 25,
+  },
+  car: {
+    width: "100%",
+    height: 250,
+    resizeMode: "cover",
+  },
+});

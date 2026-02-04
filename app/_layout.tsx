@@ -1,7 +1,7 @@
 import { Kanit_400Regular, Kanit_600SemiBold, Kanit_700Bold, useFonts } from '@expo-google-fonts/kanit';
 import { Stack } from "expo-router";
 import * as SplashScreen from 'expo-splash-screen';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
 
